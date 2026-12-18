@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LLLLLQ的影集</title>
+    <!-- 引入 Inter 字体 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 瀑布流布局与细节过渡 */
+        .masonry-grid {
+            column-count: 1;
+            column-gap: 1.25rem;
+        }
+        @media (min-width: 640px) {
+            .masonry-grid { column-count: 2; }
+        }
+        @media (min-width: 1024px) {
+            .masonry-grid { column-count: 3; }
+        }
+        .masonry-item {
+            break-inside: avoid;
+            margin-bottom: 1.25rem;
+        }
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.96) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-scale-in {
+            animation: scaleIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(120, 113, 108, 0.3); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(120, 113, 108, 0.5); }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100 font-sans antialiased transition-colors duration-300 min-h-screen flex flex-col selection:bg-stone-900 selection:text-white dark:selection:bg-stone-100 dark:selection:text-stone-900">
+
+    <!-- ==================== 顶部导航栏 ==================== -->
+    <header class="sticky top-0 z-30 bg-stone-50/85 dark:bg-stone-950/85 backdrop-blur-xl border-b border-stone-200/80 dark:border-stone-800/80 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- 品牌 Logo -->
+            <button type="button" id="brandLogoBtn" class="flex items-center gap-2.5 shrink-0 group text-left focus:outline-none">
+                <span class="w-9 h-9 rounded-2xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                </span>
+                <span class="text-lg sm:text-xl font-bold tracking-tight text-stone-900 dark:text-stone-50">LLLLLQ的影集</span>
+            </button>
+
+            <!-- 实时搜索框（桌面端） -->
+            <div class="hidden md:flex flex-1 max-w-md mx-4 relative">
+                <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="搜索影集标题、分类、地点或简介..."
+                    class="w-full pl-10 pr-9 py-2 text-sm rounded-full bg-stone-200/60 dark:bg-stone-900 border border-transparent focus:border-stone-400 dark:focus:border-stone-600 focus:bg-white dark:focus:bg-stone-900 outline-none transition-all placeholder:text-stone-400"
+                >
+                <button type="button" id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-stone-400 hover:text-stone-600 dark:hover:text-stone-200" aria-label="清除搜索">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- 右侧操作区 -->
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <!-- 主题切换按钮 -->
+                <button type="button" id="themeToggleBtn" class="p-2.5 rounded-full bg-stone-200/60 hover:bg-stone-200 dark:bg-stone-900 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 transition-colors" aria-label="切换深浅色主题" title="切换深浅色主题">
+                    <!-- 太阳图标（深色模式显示） -->
+                    <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                    <!-- 月亮图标（浅色模式显示） -->
+                    <svg id="moonIcon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                    </svg>
+                </button>
+
+                <!-- 按组上传照片按钮 -->
+                <button type="button" id="openUploadBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-stone-200 text-white dark:text-stone-900 text-sm font-medium shadow-sm transition-all active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    <span class="hidden sm:inline">按组上传照片</span>
+                    <span class="sm:hidden">上传</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 移动端搜索框 -->
+        <div class="md:hidden px-4 pb-3">
+            <div class="relative">
+                <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+                <input
+                    type="text"
+                    id="mobileSearchInput"
+                    placeholder="搜索影集标题、分类、地点或简介..."
+                    class="w-full pl-10 pr-4 py-2 text-sm rounded-full bg-stone-200/60 dark:bg-stone-900 border border-transparent focus:border-stone-400 dark:focus:border-stone-600 focus:bg-white dark:focus:bg-stone-900 outline-none transition-all placeholder:text-stone-400"
+                >
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 主内容区 ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+
+        <!-- 视图 1：影集首页 -->
+        <section id="homeView">
+            <!-- 顶部标题与动态分类筛选栏 -->
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8 sm:mb-10">
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-50">精选摄影影集</h1>
+                    <p class="mt-2 text-sm sm:text-base text-stone-500 dark:text-stone-400">以三图拼图浓缩每一段旅程的精彩瞬间，点击任意影集即可浏览完整照片组。</p>
+                </div>
+
+                <!-- 动态分类筛选栏 -->
+                <div class="flex flex-wrap items-center gap-2" aria-label="影集分类筛选">
+                    <div id="categoryTabs" class="flex flex-wrap items-center gap-2" role="tablist" aria-label="影集分类">
+                        <!-- 由 JS 动态渲染：全部 + 自定义分类 -->
+                    </div>
+
+                    <!-- 首页内联新增分类 -->
+                    <div id="inlineAddCatWrapper" class="inline-flex items-center">
+                        <button type="button" id="showInlineAddCatBtn" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-full text-sm font-medium border border-dashed border-stone-300 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:border-stone-500 dark:hover:border-stone-500 hover:bg-stone-100 dark:hover:bg-stone-800/70 transition-all">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                            </svg>
+                            <span>新增分类</span>
+                        </button>
+                        <div id="inlineAddCatForm" class="hidden inline-flex items-center gap-1.5 bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 rounded-full pl-3 pr-1.5 py-1 shadow-sm">
+                            <input type="text" id="inlineAddCatInput" maxlength="16" placeholder="输入分类名称..." class="w-28 sm:w-32 text-sm bg-transparent outline-none text-stone-900 dark:text-stone-100 placeholder:text-stone-400">
+                            <button type="button" id="confirmInlineAddCatBtn" class="px-2.5 py-1 rounded-full bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-xs font-medium hover:opacity-90 transition-opacity">确定</button>
+                            <button type="button" id="cancelInlineAddCatBtn" class="p-1 rounded-full text-stone-400 hover:text-stone-600 dark:hover:text-stone-200" aria-label="取消新增">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 管理分类按钮 -->
+                    <button type="button" id="openCatManageBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-medium bg-stone-200/70 hover:bg-stone-200 dark:bg-stone-800/80 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 transition-all">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        <span>管理分类</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 影集卡片网格 -->
+            <div id="albumGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+                <!-- 由 JS 动态渲染 -->
+            </div>
+
+            <!-- 空状态引导卡片（无任何影集或搜索无结果时显示） -->
+            <div id="emptyState" class="hidden py-16 sm:py-24">
+                <div class="max-w-md mx-auto text-center bg-white dark:bg-stone-900/80 rounded-3xl p-8 sm:p-10 border border-stone-200/80 dark:border-stone-800/80 shadow-sm">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-stone-100 dark:bg-stone-800 text-stone-400 dark:text-stone-500 flex items-center justify-center mb-5">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <h2 id="emptyStateTitle" class="text-lg font-semibold text-stone-900 dark:text-stone-50">还没有任何影集</h2>
+                    <p id="emptyStateDesc" class="mt-2 text-sm text-stone-500 dark:text-stone-400 leading-relaxed">点击下方按钮按组上传您的摄影作品，首页将自动为您生成三图精选拼图，并保存在本地浏览器中。</p>
+                    <button type="button" id="emptyUploadBtn" class="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-stone-200 text-white dark:text-stone-900 text-sm font-medium shadow-sm transition-all active:scale-95">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        <span>创建第一组影集</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 视图 2：影集详情页 -->
+        <section id="detailView" class="hidden">
+            <!-- 顶部返回与操作栏 -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <button type="button" id="backToHomeBtn" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-stone-200/70 hover:bg-stone-200 dark:bg-stone-900 dark:hover:bg-stone-800 text-sm font-medium text-stone-700 dark:text-stone-200 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                    </svg>
+                    <span>返回影集列表</span>
+                </button>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <input type="file" id="appendFileInput" accept="image/*" multiple class="hidden">
+                    <button type="button" id="appendPhotosBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-stone-200 text-white dark:text-stone-900 text-sm font-medium shadow-sm transition-all active:scale-95">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        <span>向本组追加照片</span>
+                    </button>
+                    <button type="button" id="deleteAlbumBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-950 text-rose-600 dark:text-rose-400 text-sm font-medium border border-rose-200/80 dark:border-rose-900/60 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                        </svg>
+                        <span>删除此影集</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 影集头部故事信息卡片 -->
+            <div class="bg-white dark:bg-stone-900/80 rounded-3xl p-6 sm:p-8 border border-stone-200/80 dark:border-stone-800/80 shadow-sm mb-8 sm:mb-10">
+                <div class="flex flex-wrap items-center gap-2.5 mb-3">
+                    <span id="detailCategory" class="px-3 py-1 rounded-full text-xs font-medium bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900"></span>
+                    <button type="button" id="toggleEditCatBtn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border border-stone-300 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                        </svg>
+                        <span>修改分类</span>
+                    </button>
+                    <span id="detailCount" class="px-3 py-1 rounded-full text-xs font-medium bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300"></span>
+                </div>
+
+                <!-- 详情页内联修改分类面板 -->
+                <div id="detailCatEditor" class="hidden mb-4 p-4 rounded-2xl bg-stone-50 dark:bg-stone-950/70 border border-stone-200 dark:border-stone-800 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium text-stone-500 dark:text-stone-400">选择该影集的分类（点击即时生效）</span>
+                        <button type="button" id="closeDetailCatEditorBtn" class="text-xs text-stone-400 hover:text-stone-600 dark:hover:text-stone-200">完成</button>
+                    </div>
+                    <div id="detailCatOptions" class="flex flex-wrap items-center gap-2"></div>
+                    <div class="flex items-center gap-2 pt-1">
+                        <input type="text" id="detailNewCatInput" maxlength="16" placeholder="或直接新建分类..." class="flex-1 max-w-xs px-3 py-1.5 text-xs rounded-full bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 outline-none focus:border-stone-500">
+                        <button type="button" id="detailAddCatBtn" class="px-3 py-1.5 rounded-full bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-xs font-medium hover:opacity-90 transition-opacity">新建并应用</button>
+                    </div>
+                </div>
+
+                <h1 id="detailTitle" class="text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-50"></h1>
+                <p id="detailDesc" class="mt-2.5 text-sm sm:text-base text-stone-600 dark:text-stone-300 leading-relaxed max-w-3xl"></p>
+
+                <div class="mt-5 pt-4 border-t border-stone-200/70 dark:border-stone-800/70 flex flex-wrap items-center gap-4 text-xs sm:text-sm text-stone-500 dark:text-stone-400">
+                    <span class="inline-flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        <span id="detailLocation"></span>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        <span id="detailDate"></span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- 影集内完整照片瀑布流 -->
+            <div id="detailPhotoGrid" class="masonry-grid">
+                <!-- 由 JS 动态渲染 -->
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="border-t border-stone-200/70 dark:border-stone-800/70 py-6 text-center text-xs text-stone-400 dark:text-stone-500">
+        <p>© <span id="footerYear"></span> LLLLLQ的影集 · 所有照片与分类均安全保存在本地浏览器中</p>
+    </footer>
+
+    <!-- ==================== 全屏灯箱预览模态框 ==================== -->
+    <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-black/95 backdrop-blur-md flex flex-col select-none" role="dialog" aria-modal="true" aria-label="全屏照片预览">
+        <!-- 顶部信息栏 -->
+        <div class="flex items-center justify-between px-4 sm:px-6 py-4 text-white/90 shrink-0">
+            <div class="flex items-center gap-3 min-w-0">
+                <span id="lightboxAlbumName" class="text-sm font-medium truncate"></span>
+                <span id="lightboxCounter" class="px-2.5 py-0.5 rounded-full text-xs bg-white/15 text-white/90 shrink-0"></span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" id="lightboxLikeBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition-colors" aria-label="点赞">
+                    <svg id="lightboxLikeIcon" class="w-4 h-4" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                    </svg>
+                    <span id="lightboxLikeCount">0</span>
+                </button>
+                <a id="lightboxDownloadBtn" href="#" download class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition-colors" title="下载原图">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    <span class="hidden sm:inline">下载</span>
+                </a>
+                <button type="button" id="closeLightboxBtn" class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors" aria-label="关闭灯箱">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- 中央图片舞台 -->
+        <div id="lightboxStage" class="flex-1 relative flex items-center justify-center px-4 sm:px-16 overflow-hidden">
+            <button type="button" id="prevPhotoBtn" class="absolute left-3 sm:left-5 z-10 p-3 rounded-full bg-white/10 hover:bg-white/25 text-white backdrop-blur-sm transition-all" aria-label="上一张">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </button>
+
+            <img id="lightboxImg" src="" alt="" class="max-h-[75vh] max-w-full object-contain rounded-xl shadow-2xl transition-opacity duration-200">
+
+            <button type="button" id="nextPhotoBtn" class="absolute right-3 sm:right-5 z-10 p-3 rounded-full bg-white/10 hover:bg-white/25 text-white backdrop-blur-sm transition-all" aria-label="下一张">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- 底部标题栏 -->
+        <div class="px-6 py-4 text-center text-white/90 shrink-0">
+            <h3 id="lightboxTitle" class="text-sm sm:text-base font-medium"></h3>
+            <p id="lightboxDesc" class="text-xs text-white/60 mt-1"></p>
+        </div>
+    </div>
+
+    <!-- ==================== 按组上传照片模态框 ==================== -->
+    <div id="uploadModal" class="fixed inset-0 z-40 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="按组上传照片">
+        <div class="w-full max-w-2xl bg-white dark:bg-stone-900 rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-800 overflow-hidden animate-scale-in flex flex-col max-h-[90vh]">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-stone-200/80 dark:border-stone-800 shrink-0">
+                <div>
+                    <h2 class="text-lg font-semibold text-stone-900 dark:text-stone-50">按组上传照片</h2>
+                    <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">批量选择照片，点击星标 ★ 指定最多 3 张作为首页拼图预览</p>
+                </div>
+                <button type="button" id="closeUploadBtn" class="p-1.5 rounded-full text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors" aria-label="关闭">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="uploadForm" class="p-6 space-y-5 overflow-y-auto flex-1">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="sm:col-span-2">
+                        <label for="albumTitleInput" class="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">影集标题 <span class="text-rose-500">*</span></label>
+                        <input type="text" id="albumTitleInput" required maxlength="40" placeholder="例如：冰岛极境之旅" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-stone-100 dark:bg-stone-800 border border-transparent focus:border-stone-400 dark:focus:border-stone-600 focus:bg-white dark:focus:bg-stone-900 outline-none transition-all">
+                    </div>
+
+                    <!-- 动态分类选择与快捷新增 -->
+                    <div class="sm:col-span-2">
+                        <label class="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">影集分类 <span class="text-xs font-normal text-stone-400">（可选，默认未分类）</span></label>
+                        <div class="p-3.5 rounded-2xl bg-stone-100/80 dark:bg-stone-800/60 border border-stone-200/70 dark:border-stone-700/70 space-y-3">
+                            <div id="uploadCatList" class="flex flex-wrap items-center gap-2"></div>
+                            <div class="flex items-center gap-2">
+                                <input type="text" id="uploadNewCatInput" maxlength="16" placeholder="输入新分类名称..." class="flex-1 px-3 py-1.5 text-xs rounded-full bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 outline-none focus:border-stone-500">
+                                <button type="button" id="uploadAddCatBtn" class="shrink-0 px-3 py-1.5 rounded-full bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-xs font-medium hover:opacity-90 transition-opacity">+ 新增分类</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="albumLocationInput" class="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">拍摄地点</label>
+                        <input type="text" id="albumLocationInput" maxlength="30" placeholder="例如：川西 · 稻城" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-stone-100 dark:bg-stone-800 border border-transparent focus:border-stone-400 dark:focus:border-stone-600 focus:bg-white dark:focus:bg-stone-900 outline-none transition-all">
+                    </div>
+                    <div>
+                        <label for="albumDateInput" class="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">拍摄日期</label>
+                        <input type="date" id="albumDateInput" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-stone-100 dark:bg-stone-800 border border-transparent focus:border-stone-400 dark:focus:border-stone-600 focus:bg-white dark:focus:bg-stone-900 outline-none transition-all">
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label for="albumDescInput" class="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">影集简介</label>
+                        <textarea id="albumDescInput" rows="2" maxlength="200" placeholder="写下这组照片背后的故事与光影记忆..." class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-stone-100 dark:bg-stone-800 border border-transparent focus:border-stone-400 dark:focus:border-stone-600 focus:bg-white dark:focus:bg-stone-900 outline-none transition-all resize-none"></textarea>
+                    </div>
+                </div>
+
+                <!-- 拖拽与多图选择区 -->
+                <div>
+                    <label class="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">选择照片 <span class="text-rose-500">*</span></label>
+                    <div id="dropZone" class="border-2 border-dashed border-stone-300 dark:border-stone-700 rounded-2xl p-6 text-center cursor-pointer hover:border-stone-500 dark:hover:border-stone-500 hover:bg-stone-50 dark:hover:bg-stone-800/40 transition-all">
+                        <input type="file" id="multiFileInput" accept="image/*" multiple class="hidden">
+                        <svg class="w-9 h-9 mx-auto text-stone-400 mb-2" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                        </svg>
+                        <p class="text-sm font-medium text-stone-700 dark:text-stone-200">点击选择或拖拽多张图片到此处</p>
+                        <p class="text-xs text-stone-400 mt-1">支持 JPG / PNG / WebP，可一次添加多张</p>
+                    </div>
+                </div>
+
+                <!-- 待上传缩略图预览区 -->
+                <div id="uploadPreviewWrapper" class="hidden space-y-2.5">
+                    <div class="flex items-center justify-between text-xs text-stone-500 dark:text-stone-400">
+                        <span id="uploadCountHint"></span>
+                        <span>点击 ★ 指定首页精选（最多 3 张）</span>
+                    </div>
+                    <div id="uploadPreviewGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-3"></div>
+                </div>
+
+                <!-- 提交按钮 -->
+                <div class="pt-2 flex items-center justify-end gap-3 border-t border-stone-200/70 dark:border-stone-800">
+                    <button type="button" id="cancelUploadBtn" class="px-4 py-2 rounded-full text-sm font-medium text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors">取消</button>
+                    <button type="submit" id="submitUploadBtn" class="px-5 py-2 rounded-full bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-stone-200 text-white dark:text-stone-900 text-sm font-medium shadow-sm transition-all active:scale-95">发布影集</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== 分类管理模态框 ==================== -->
+    <div id="categoryManageModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="管理影集分类">
+        <div class="w-full max-w-md bg-white dark:bg-stone-900 rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-800 overflow-hidden animate-scale-in flex flex-col max-h-[85vh]">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-stone-200/80 dark:border-stone-800 shrink-0">
+                <div>
+                    <h2 class="text-lg font-semibold text-stone-900 dark:text-stone-50">管理影集分类</h2>
+                    <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">新增、行内重命名或删除您的自定义分类</p>
+                </div>
+                <button type="button" id="closeCatManageBtn" class="p-1.5 rounded-full text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors" aria-label="关闭">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5 overflow-y-auto flex-1">
+                <div class="flex items-center gap-2">
+                    <input type="text" id="manageNewCatInput" maxlength="16" placeholder="输入新分类名称..." class="flex-1 px-3.5 py-2.5 text-sm rounded-xl bg-stone-100 dark:bg-stone-800 border border-transparent focus:border-stone-400 dark:focus:border-stone-600 focus:bg-white dark:focus:bg-stone-900 outline-none transition-all">
+                    <button type="button" id="manageAddCatBtn" class="shrink-0 px-4 py-2.5 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-sm font-medium hover:opacity-90 transition-opacity">添加</button>
+                </div>
+                <div id="manageCatList" class="space-y-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 通用自定义确认模态框 ==================== -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="确认操作">
+        <div class="w-full max-w-sm bg-white dark:bg-stone-900 rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-800 p-6 animate-scale-in">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+            </div>
+            <h3 id="confirmModalTitle" class="text-lg font-semibold text-stone-900 dark:text-stone-50">确认操作</h3>
+            <p id="confirmModalText" class="mt-2 text-sm text-stone-500 dark:text-stone-400 leading-relaxed"></p>
+            <div class="mt-6 flex items-center justify-end gap-3">
+                <button type="button" id="cancelConfirmBtn" class="px-4 py-2 rounded-full text-sm font-medium text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors">取消</button>
+                <button type="button" id="okConfirmBtn" class="px-5 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium shadow-sm transition-all active:scale-95">确认删除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 轻量提示 Toast ==================== -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+        <div id="toastMsg" class="px-4 py-2.5 rounded-full bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-xs sm:text-sm font-medium shadow-lg whitespace-nowrap"></div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // ==================== 1. 常量与本地持久化存储 ====================
+            const DB_NAME = 'LLLLLQ_PhotoAlbums_DB';
+            const DB_VERSION = 1;
+            const STORE_NAME = 'albums';
+            const THEME_KEY = 'lllllq-theme';
+            const CAT_KEY = 'lllllq-categories';
+            const UNCATEGORIZED = '未分类';
+
+            // 打开 IndexedDB
+            function openDB() {
+                return new Promise((resolve, reject) => {
+                    const req = indexedDB.open(DB_NAME, DB_VERSION);
+                    req.onupgradeneeded = (e) => {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains(STORE_NAME)) {
+                            db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                        }
+                    };
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                });
+            }
+
+            async function dbGetAllAlbums() {
+                try {
+                    const db = await openDB();
+                    return await new Promise((resolve, reject) => {
+                        const tx = db.transaction(STORE_NAME, 'readonly');
+                        const req = tx.objectStore(STORE_NAME).getAll();
+                        req.onsuccess = () => {
+                            const list = req.result || [];
+                            // 按创建时间倒序排列
+                            list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                            resolve(list);
+                        };
+                        req.onerror = () => reject(req.error);
+                    });
+                } catch (err) {
+                    console.error('读取 IndexedDB 失败:', err);
+                    return [];
+                }
+            }
+
+            async function dbPutAlbum(album) {
+                try {
+                    const db = await openDB();
+                    return await new Promise((resolve, reject) => {
+                        const tx = db.transaction(STORE_NAME, 'readwrite');
+                        tx.objectStore(STORE_NAME).put(album);
+                        tx.oncomplete = () => resolve();
+                        tx.onerror = () => reject(tx.error);
+                    });
+                } catch (err) {
+                    console.error('写入 IndexedDB 失败:', err);
+                    showToast('本地存储空间可能不足，保存失败');
+                }
+            }
+
+            async function dbDeleteAlbum(id) {
+                try {
+                    const db = await openDB();
+                    return await new Promise((resolve, reject) => {
+                        const tx = db.transaction(STORE_NAME, 'readwrite');
+                        tx.objectStore(STORE_NAME).delete(id);
+                        tx.oncomplete = () => resolve();
+                        tx.onerror = () => reject(tx.error);
+                    });
+                } catch (err) {
+                    console.error('删除 IndexedDB 记录失败:', err);
+                }
+            }
+
+            // 读取与保存自定义分类（初始为空）
+            function loadCategories() {
+                try {
+                    const raw = localStorage.getItem(CAT_KEY);
+                    if (!raw) return [];
+                    const arr = JSON.parse(raw);
+                    return Array.isArray(arr) ? arr.filter(c => typeof c === 'string' && c.trim() && c !== '全部' && c !== UNCATEGORIZED) : [];
+                } catch {
+                    return [];
+                }
+            }
+
+            function saveCategories() {
+                try {
+                    localStorage.setItem(CAT_KEY, JSON.stringify(state.categories));
+                } catch (err) {
+                    console.error('保存分类失败:', err);
+                }
+            }
+
+            // 将 File 转为 DataURL 以便持久化存储到 IndexedDB
+            function fileToDataURL(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = () => reject(reader.error);
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            // 安全转义 HTML，防止 XSS
+            function escapeHTML(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            // ==================== 2. 全局应用状态 ====================
+            const state = {
+                albums: [],
+                categories: loadCategories(),
+                currentView: 'home', // 'home' | 'detail'
+                activeAlbumId: null,
+                currentCategory: '全部',
+                searchQuery: '',
+                lightboxIndex: null,
+                uploadSelectedCategory: '', // 空字符串代表未分类
+                uploadQueue: [], // [{ id, dataUrl, name, isHighlight }]
+                pendingConfirm: null
+            };
+
+            // ==================== 3. DOM 引用 ====================
+            const brandLogoBtn = document.getElementById('brandLogoBtn');
+            const themeToggleBtn = document.getElementById('themeToggleBtn');
+            const searchInput = document.getElementById('searchInput');
+            const mobileSearchInput = document.getElementById('mobileSearchInput');
+            const clearSearchBtn = document.getElementById('clearSearchBtn');
+            const openUploadBtn = document.getElementById('openUploadBtn');
+            const emptyUploadBtn = document.getElementById('emptyUploadBtn');
+
+            // 视图容器
+            const homeView = document.getElementById('homeView');
+            const detailView = document.getElementById('detailView');
+            const albumGrid = document.getElementById('albumGrid');
+            const emptyState = document.getElementById('emptyState');
+            const emptyStateTitle = document.getElementById('emptyStateTitle');
+            const emptyStateDesc = document.getElementById('emptyStateDesc');
+
+            // 分类相关 DOM
+            const categoryTabs = document.getElementById('categoryTabs');
+            const showInlineAddCatBtn = document.getElementById('showInlineAddCatBtn');
+            const inlineAddCatForm = document.getElementById('inlineAddCatForm');
+            const inlineAddCatInput = document.getElementById('inlineAddCatInput');
+            const confirmInlineAddCatBtn = document.getElementById('confirmInlineAddCatBtn');
+            const cancelInlineAddCatBtn = document.getElementById('cancelInlineAddCatBtn');
+            const openCatManageBtn = document.getElementById('openCatManageBtn');
+            const categoryManageModal = document.getElementById('categoryManageModal');
+            const closeCatManageBtn = document.getElementById('closeCatManageBtn');
+            const manageNewCatInput = document.getElementById('manageNewCatInput');
+            const manageAddCatBtn = document.getElementById('manageAddCatBtn');
+            const manageCatList = document.getElementById('manageCatList');
+
+            // 详情页 DOM
+            const backToHomeBtn = document.getElementById('backToHomeBtn');
+            const appendPhotosBtn = document.getElementById('appendPhotosBtn');
+            const appendFileInput = document.getElementById('appendFileInput');
+            const deleteAlbumBtn = document.getElementById('deleteAlbumBtn');
+            const detailCategory = document.getElementById('detailCategory');
+            const toggleEditCatBtn = document.getElementById('toggleEditCatBtn');
+            const detailCatEditor = document.getElementById('detailCatEditor');
+            const closeDetailCatEditorBtn = document.getElementById('closeDetailCatEditorBtn');
+            const detailCatOptions = document.getElementById('detailCatOptions');
+            const detailNewCatInput = document.getElementById('detailNewCatInput');
+            const detailAddCatBtn = document.getElementById('detailAddCatBtn');
+            const detailCount = document.getElementById('detailCount');
+            const detailTitle = document.getElementById('detailTitle');
+            const detailDesc = document.getElementById('detailDesc');
+            const detailLocation = document.getElementById('detailLocation');
+            const detailDate = document.getElementById('detailDate');
+            const detailPhotoGrid = document.getElementById('detailPhotoGrid');
+
+            // 上传弹窗 DOM
+            const uploadModal = document.getElementById('uploadModal');
+            const closeUploadBtn = document.getElementById('closeUploadBtn');
+            const cancelUploadBtn = document.getElementById('cancelUploadBtn');
+            const uploadForm = document.getElementById('uploadForm');
+            const albumTitleInput = document.getElementById('albumTitleInput');
+            const albumLocationInput = document.getElementById('albumLocationInput');
+            const albumDateInput = document.getElementById('albumDateInput');
+            const albumDescInput = document.getElementById('albumDescInput');
+            const uploadCatList = document.getElementById('uploadCatList');
+            const uploadNewCatInput = document.getElementById('uploadNewCatInput');
+            const uploadAddCatBtn = document.getElementById('uploadAddCatBtn');
+            const dropZone = document.getElementById('dropZone');
+            const multiFileInput = document.getElementById('multiFileInput');
+            const uploadPreviewWrapper = document.getElementById('uploadPreviewWrapper');
+            const uploadPreviewGrid = document.getElementById('uploadPreviewGrid');
+            const uploadCountHint = document.getElementById('uploadCountHint');
+
+            // 灯箱 DOM
+            const lightboxModal = document.getElementById('lightboxModal');
+            const lightboxStage = document.getElementById('lightboxStage');
+            const lightboxImg = document.getElementById('lightboxImg');
+            const lightboxAlbumName = document.getElementById('lightboxAlbumName');
+            const lightboxCounter = document.getElementById('lightboxCounter');
+            const lightboxTitle = document.getElementById('lightboxTitle');
+            const lightboxDesc = document.getElementById('lightboxDesc');
+            const lightboxLikeBtn = document.getElementById('lightboxLikeBtn');
+            const lightboxLikeIcon = document.getElementById('lightboxLikeIcon');
+            const lightboxLikeCount = document.getElementById('lightboxLikeCount');
+            const lightboxDownloadBtn = document.getElementById('lightboxDownloadBtn');
+            const closeLightboxBtn = document.getElementById('closeLightboxBtn');
+            const prevPhotoBtn = document.getElementById('prevPhotoBtn');
+            const nextPhotoBtn = document.getElementById('nextPhotoBtn');
+
+            // 确认弹窗 & Toast DOM
+            const confirmModal = document.getElementById('confirmModal');
+            const confirmModalTitle = document.getElementById('confirmModalTitle');
+            const confirmModalText = document.getElementById('confirmModalText');
+            const cancelConfirmBtn = document.getElementById('cancelConfirmBtn');
+            const okConfirmBtn = document.getElementById('okConfirmBtn');
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+
+            document.getElementById('footerYear').textContent = new Date().getFullYear();
+
+            // ==================== 4. 主题与 Toast ====================
+            function initTheme() {
+                const saved = localStorage.getItem(THEME_KEY);
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (saved === 'dark' || (!saved && prefersDark)) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            }
+
+            themeToggleBtn.addEventListener('click', () => {
+                const isDark = document.documentElement.classList.toggle('dark');
+                localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+            });
+
+            let toastTimer = null;
+            function showToast(msg) {
+                toastMsg.textContent = msg;
+                toast.classList.remove('opacity-0', 'translate-y-3');
+                toast.classList.add('opacity-100', 'translate-y-0');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.add('opacity-0', 'translate-y-3');
+                    toast.classList.remove('opacity-100', 'translate-y-0');
+                }, 2400);
+            }
+
+            // 通用确认弹窗
+            function openConfirmModal(title, text, onConfirm) {
+                confirmModalTitle.textContent = title;
+                confirmModalText.textContent = text;
+                state.pendingConfirm = onConfirm;
+                confirmModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeConfirmModal() {
+                confirmModal.classList.add('hidden');
+                state.pendingConfirm = null;
+                syncBodyScroll();
+            }
+
+            function syncBodyScroll() {
+                const anyOpen = !uploadModal.classList.contains('hidden') ||
+                    !categoryManageModal.classList.contains('hidden') ||
+                    !confirmModal.classList.contains('hidden') ||
+                    state.lightboxIndex !== null;
+                document.body.style.overflow = anyOpen ? 'hidden' : '';
+            }
+
+            // ==================== 5. 动态分类管理 ====================
+            function getCategoryCount(catName) {
+                return state.albums.filter(a => (a.category || UNCATEGORIZED) === catName).length;
+            }
+
+            function addCategory(rawName) {
+                const name = rawName.trim();
+                if (!name) {
+                    showToast('分类名称不能为空');
+                    return null;
+                }
+                if (name === '全部' || name === UNCATEGORIZED) {
+                    showToast(`“${name}”为系统保留名称，请换一个`);
+                    return null;
+                }
+                if (state.categories.includes(name)) {
+                    showToast(`分类“${name}”已存在`);
+                    return null;
+                }
+                state.categories.push(name);
+                saveCategories();
+                renderAllCategoryUI();
+                showToast(`已新增分类“${name}”`);
+                return name;
+            }
+
+            async function executeDeleteCategory(catName) {
+                state.categories = state.categories.filter(c => c !== catName);
+                saveCategories();
+
+                // 关联影集归为未分类
+                const affected = state.albums.filter(a => a.category === catName);
+                for (const album of affected) {
+                    album.category = UNCATEGORIZED;
+                    await dbPutAlbum(album);
+                }
+
+                if (state.currentCategory === catName) state.currentCategory = '全部';
+                if (state.uploadSelectedCategory === catName) state.uploadSelectedCategory = '';
+
+                renderAllCategoryUI();
+                if (state.currentView === 'detail') renderAlbumDetail();
+                else renderHome();
+                showToast(`已删除分类“${catName}”`);
+            }
+
+            function requestDeleteCategory(catName) {
+                const count = getCategoryCount(catName);
+                if (count > 0) {
+                    openConfirmModal(
+                        `删除分类“${catName}”？`,
+                        `该分类下有 ${count} 组影集。删除分类不会删除影集，原影集将自动归为“未分类”。`,
+                        () => executeDeleteCategory(catName)
+                    );
+                } else {
+                    executeDeleteCategory(catName);
+                }
+            }
+
+            async function renameCategory(oldName, rawNewName) {
+                const newName = rawNewName.trim();
+                if (!newName || newName === oldName) return false;
+                if (newName === '全部' || newName === UNCATEGORIZED) {
+                    showToast(`“${newName}”为系统保留名称`);
+                    return false;
+                }
+                if (state.categories.includes(newName)) {
+                    showToast(`分类“${newName}”已存在`);
+                    return false;
+                }
+
+                const idx = state.categories.indexOf(oldName);
+                if (idx === -1) return false;
+                state.categories[idx] = newName;
+                saveCategories();
+
+                const affected = state.albums.filter(a => a.category === oldName);
+                for (const album of affected) {
+                    album.category = newName;
+                    await dbPutAlbum(album);
+                }
+
+                if (state.currentCategory === oldName) state.currentCategory = newName;
+                if (state.uploadSelectedCategory === oldName) state.uploadSelectedCategory = newName;
+
+                renderAllCategoryUI();
+                if (state.currentView === 'detail') renderAlbumDetail();
+                else renderHome();
+                showToast(`分类已重命名为“${newName}”`);
+                return true;
+            }
+
+            function renderAllCategoryUI() {
+                renderCategoryTabs();
+                renderUploadCategories();
+                renderManageCategoryList();
+                if (state.currentView === 'detail' && !detailCatEditor.classList.contains('hidden')) {
+                    renderDetailCatEditor();
+                }
+            }
+
+            function renderCategoryTabs() {
+                const allActive = state.currentCategory === '全部';
+                let html = `
+                    <button type="button" data-category="全部" role="tab" aria-selected="${allActive}"
+                        class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                            allActive
+                                ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 shadow-sm'
+                                : 'bg-stone-200/60 text-stone-600 hover:bg-stone-200 dark:bg-stone-900 dark:text-stone-400 dark:hover:bg-stone-800 dark:hover:text-stone-200'
+                        }">
+                        <span>全部</span>
+                        <span class="text-xs opacity-70">${state.albums.length}</span>
+                    </button>
+                `;
+
+                html += state.categories.map(cat => {
+                    const active = state.currentCategory === cat;
+                    const count = getCategoryCount(cat);
+                    const safeCat = escapeHTML(cat);
+                    return `
+                        <div class="shrink-0 inline-flex items-center rounded-full text-sm font-medium transition-all ${
+                            active
+                                ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 shadow-sm'
+                                : 'bg-stone-200/60 text-stone-700 hover:bg-stone-200 dark:bg-stone-900 dark:text-stone-300 dark:hover:bg-stone-800'
+                        }">
+                            <button type="button" data-category="${safeCat}" role="tab" aria-selected="${active}" class="inline-flex items-center gap-1.5 pl-3.5 pr-1.5 py-2">
+                                <span>${safeCat}</span>
+                                <span class="text-xs opacity-65">${count}</span>
+                            </button>
+                            <button type="button" data-delete-cat="${safeCat}" title="删除分类“${safeCat}”" aria-label="删除分类${safeCat}" class="pr-2.5 pl-1 py-2 opacity-60 hover:opacity-100 hover:text-rose-500 transition-opacity">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                                </svg>
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+
+                categoryTabs.innerHTML = html;
+            }
+
+            function renderUploadCategories() {
+                const isUncat = !state.uploadSelectedCategory;
+                let html = `
+                    <button type="button" data-upload-cat="" class="px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
+                        isUncat
+                            ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 shadow-sm'
+                            : 'bg-white dark:bg-stone-900 text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-stone-700 hover:border-stone-400'
+                    }">${UNCATEGORIZED}</button>
+                `;
+
+                html += state.categories.map(cat => {
+                    const selected = state.uploadSelectedCategory === cat;
+                    const safeCat = escapeHTML(cat);
+                    return `
+                        <div class="inline-flex items-center rounded-full text-xs font-medium transition-all ${
+                            selected
+                                ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 shadow-sm'
+                                : 'bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-700 hover:border-stone-400'
+                        }">
+                            <button type="button" data-upload-cat="${safeCat}" class="pl-3 pr-1.5 py-1.5">${safeCat}</button>
+                            <button type="button" data-delete-cat="${safeCat}" title="删除分类" class="pr-2 pl-0.5 py-1.5 opacity-60 hover:opacity-100 hover:text-rose-500">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                                </svg>
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+
+                uploadCatList.innerHTML = html;
+            }
+
+            function renderManageCategoryList() {
+                if (state.categories.length === 0) {
+                    manageCatList.innerHTML = `<div class="py-10 text-center text-sm text-stone-400 dark:text-stone-500">暂无自定义分类，请在上方输入名称添加。</div>`;
+                    return;
+                }
+
+                manageCatList.innerHTML = state.categories.map(cat => {
+                    const count = getCategoryCount(cat);
+                    const safeCat = escapeHTML(cat);
+                    return `
+                        <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200/70 dark:border-stone-700/60" data-manage-row="${safeCat}">
+                            <div class="flex items-center gap-2 min-w-0 flex-1">
+                                <span class="manage-cat-label font-medium text-sm text-stone-800 dark:text-stone-100 truncate">${safeCat}</span>
+                                <input type="text" value="${safeCat}" maxlength="16" class="manage-cat-input hidden flex-1 px-2.5 py-1 text-sm rounded-lg bg-white dark:bg-stone-900 border border-stone-400 dark:border-stone-600 outline-none">
+                                <span class="shrink-0 px-2 py-0.5 rounded-full text-[11px] bg-stone-200/80 dark:bg-stone-700 text-stone-600 dark:text-stone-300">${count} 组</span>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" data-rename-start="${safeCat}" class="p-1.5 rounded-lg text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/70 dark:hover:bg-stone-700 transition-colors" title="重命名">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                                    </svg>
+                                </button>
+                                <button type="button" data-rename-save="${safeCat}" class="hidden px-2.5 py-1 rounded-lg bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-xs font-medium">保存</button>
+                                <button type="button" data-delete-cat="${safeCat}" class="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors" title="删除分类">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function renderDetailCatEditor() {
+                const album = state.albums.find(a => a.id === state.activeAlbumId);
+                if (!album) return;
+                const currentCat = album.category || UNCATEGORIZED;
+                const options = [UNCATEGORIZED, ...state.categories];
+
+                detailCatOptions.innerHTML = options.map(cat => {
+                    const active = currentCat === cat;
+                    const safeCat = escapeHTML(cat);
+                    return `
+                        <button type="button" data-set-detail-cat="${safeCat}" class="px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
+                            active
+                                ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 shadow-sm'
+                                : 'bg-white dark:bg-stone-900 text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-stone-700 hover:border-stone-400'
+                        }">${safeCat}</button>
+                    `;
+                }).join('');
+            }
+
+            // ==================== 6. 首页三图拼图渲染 ====================
+            function getFilteredAlbums() {
+                const q = state.searchQuery.trim().toLowerCase();
+                return state.albums.filter(album => {
+                    const cat = album.category || UNCATEGORIZED;
+                    const matchCat = state.currentCategory === '全部' || cat === state.currentCategory;
+                    const matchQuery = !q ||
+                        (album.title || '').toLowerCase().includes(q) ||
+                        (album.location || '').toLowerCase().includes(q) ||
+                        (album.description || '').toLowerCase().includes(q) ||
+                        cat.toLowerCase().includes(q);
+                    return matchCat && matchQuery;
+                });
+            }
+
+            // 获取影集的精选预览图（最多 3 张）
+            function getHighlightPhotos(album) {
+                const highlighted = album.photos.filter(p => p.isHighlight);
+                if (highlighted.length >= 3) return highlighted.slice(0, 3);
+                const result = [...highlighted];
+                for (const p of album.photos) {
+                    if (result.length >= 3) break;
+                    if (!result.includes(p)) result.push(p);
+                }
+                return result;
+            }
+
+            function buildCollageHTML(album) {
+                const previews = getHighlightPhotos(album);
+                const count = previews.length;
+
+                if (count === 1) {
+                    return `
+                        <div class="w-full h-64 sm:h-72 overflow-hidden bg-stone-200 dark:bg-stone-800">
+                            <img src="${previews[0].url}" alt="${escapeHTML(album.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out">
+                        </div>
+                    `;
+                }
+                if (count === 2) {
+                    return `
+                        <div class="grid grid-cols-2 gap-1 h-64 sm:h-72 bg-stone-100 dark:bg-stone-950">
+                            <div class="overflow-hidden bg-stone-200 dark:bg-stone-800">
+                                <img src="${previews[0].url}" alt="${escapeHTML(album.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out">
+                            </div>
+                            <div class="overflow-hidden bg-stone-200 dark:bg-stone-800">
+                                <img src="${previews[1].url}" alt="${escapeHTML(album.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out">
+                            </div>
+                        </div>
+                    `;
+                }
+                // 3 张及以上：左 1 大图 + 右 2 小图不对称拼图
+                return `
+                    <div class="grid grid-cols-3 gap-1 h-64 sm:h-72 bg-stone-100 dark:bg-stone-950">
+                        <div class="col-span-2 overflow-hidden bg-stone-200 dark:bg-stone-800">
+                            <img src="${previews[0].url}" alt="${escapeHTML(album.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out">
+                        </div>
+                        <div class="col-span-1 grid grid-rows-2 gap-1 h-full">
+                            <div class="overflow-hidden bg-stone-200 dark:bg-stone-800">
+                                <img src="${previews[1].url}" alt="${escapeHTML(album.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out">
+                            </div>
+                            <div class="overflow-hidden bg-stone-200 dark:bg-stone-800">
+                                <img src="${previews[2].url}" alt="${escapeHTML(album.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderHome() {
+                const filtered = getFilteredAlbums();
+
+                if (filtered.length === 0) {
+                    albumGrid.innerHTML = '';
+                    emptyState.classList.remove('hidden');
+                    if (state.albums.length === 0) {
+                        emptyStateTitle.textContent = '还没有任何影集';
+                        emptyStateDesc.textContent = '点击下方按钮按组上传您的摄影作品，首页将自动为您生成三图精选拼图，并保存在本地浏览器中。';
+                        emptyUploadBtn.classList.remove('hidden');
+                    } else {
+                        emptyStateTitle.textContent = '未找到匹配的影集';
+                        emptyStateDesc.textContent = '请尝试切换其他分类或调整搜索关键词。';
+                        emptyUploadBtn.classList.add('hidden');
+                    }
+                    return;
+                }
+
+                emptyState.classList.add('hidden');
+                albumGrid.innerHTML = filtered.map(album => `
+                    <article data-album-id="${album.id}" class="group cursor-pointer bg-white dark:bg-stone-900/80 rounded-3xl overflow-hidden border border-stone-200/80 dark:border-stone-800/80 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 flex flex-col">
+                        <!-- 拼图封面区 -->
+                        <div class="relative overflow-hidden">
+                            ${buildCollageHTML(album)}
+                            <!-- 右下角照片总数徽章 -->
+                            <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md text-white text-xs font-medium flex items-center gap-1">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                                <span>${album.photos.length} 张</span>
+                            </div>
+                        </div>
+
+                        <!-- 影集信息区 -->
+                        <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300">${escapeHTML(album.category || UNCATEGORIZED)}</span>
+                                    <span class="text-xs text-stone-400 dark:text-stone-500">${escapeHTML(album.date || '')}</span>
+                                </div>
+                                <h2 class="text-lg font-bold text-stone-900 dark:text-stone-50 group-hover:text-stone-600 dark:group-hover:text-stone-300 transition-colors line-clamp-1">${escapeHTML(album.title)}</h2>
+                                <p class="mt-1.5 text-sm text-stone-500 dark:text-stone-400 line-clamp-2 leading-relaxed">${escapeHTML(album.description || '记录光影瞬间。')}</p>
+                            </div>
+                            ${album.location ? `
+                                <div class="mt-4 pt-3 border-t border-stone-100 dark:border-stone-800/80 flex items-center gap-1.5 text-xs text-stone-400 dark:text-stone-500">
+                                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    </svg>
+                                    <span class="truncate">${escapeHTML(album.location)}</span>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </article>
+                `).join('');
+            }
+
+            // ==================== 7. 影集详情页视图 ====================
+            function openAlbumDetail(albumId) {
+                state.activeAlbumId = albumId;
+                state.currentView = 'detail';
+                homeView.classList.add('hidden');
+                detailView.classList.remove('hidden');
+                renderAlbumDetail();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function backToHome() {
+                state.currentView = 'home';
+                state.activeAlbumId = null;
+                detailView.classList.add('hidden');
+                homeView.classList.remove('hidden');
+                renderHome();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function renderAlbumDetail() {
+                const album = state.albums.find(a => a.id === state.activeAlbumId);
+                if (!album) {
+                    backToHome();
+                    return;
+                }
+
+                detailCategory.textContent = album.category || UNCATEGORIZED;
+                detailCount.textContent = `共 ${album.photos.length} 张作品`;
+                detailTitle.textContent = album.title;
+                detailDesc.textContent = album.description || '暂无影集简介。';
+                detailLocation.textContent = album.location || '未填写地点';
+                detailDate.textContent = album.date || '未填写日期';
+                detailCatEditor.classList.add('hidden');
+
+                detailPhotoGrid.innerHTML = album.photos.map((photo, index) => `
+                    <article data-photo-index="${index}" class="masonry-item group relative overflow-hidden rounded-2xl bg-stone-200 dark:bg-stone-900 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer">
+                        <img src="${photo.url}" alt="${escapeHTML(photo.title)}" loading="lazy" class="w-full h-auto block object-cover group-hover:scale-105 transition-transform duration-500 ease-out">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-4">
+                            <div class="flex justify-between items-start gap-2">
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-black/50 text-white/90 backdrop-blur-md">#${index + 1}</span>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" data-like-photo-id="${photo.id}" class="like-detail-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/50 hover:bg-black/70 text-white backdrop-blur-md text-xs transition-colors" aria-label="点赞">
+                                        <svg class="w-3.5 h-3.5 ${photo.liked ? 'fill-rose-500 text-rose-500' : 'fill-none text-white'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                                        </svg>
+                                        <span>${photo.likes || 0}</span>
+                                    </button>
+                                    <button type="button" data-delete-photo-id="${photo.id}" class="delete-photo-btn p-1.5 rounded-full bg-black/50 hover:bg-rose-600 text-white backdrop-blur-md transition-colors" title="删除此照片" aria-label="删除此照片">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
+                                <h3 class="text-white font-medium text-sm line-clamp-1">${escapeHTML(photo.title)}</h3>
+                            </div>
+                        </div>
+                    </article>
+                `).join('');
+            }
+
+            async function togglePhotoLike(photoId) {
+                const album = state.albums.find(a => a.id === state.activeAlbumId);
+                if (!album) return;
+                const photo = album.photos.find(p => p.id === photoId);
+                if (!photo) return;
+                photo.liked = !photo.liked;
+                photo.likes = (photo.likes || 0) + (photo.liked ? 1 : -1);
+                await dbPutAlbum(album);
+                renderAlbumDetail();
+                if (state.lightboxIndex !== null) updateLightboxContent();
+            }
+
+            // ==================== 8. 全屏灯箱预览（仅当前影集内切换） ====================
+            function openLightbox(index) {
+                state.lightboxIndex = index;
+                lightboxModal.classList.remove('hidden');
+                updateLightboxContent();
+                syncBodyScroll();
+            }
+
+            function closeLightbox() {
+                state.lightboxIndex = null;
+                lightboxModal.classList.add('hidden');
+                syncBodyScroll();
+            }
+
+            function updateLightboxContent() {
+                const album = state.albums.find(a => a.id === state.activeAlbumId);
+                if (!album || state.lightboxIndex === null) return;
+                const photo = album.photos[state.lightboxIndex];
+                if (!photo) return;
+
+                lightboxImg.src = photo.url;
+                lightboxImg.alt = photo.title;
+                lightboxAlbumName.textContent = album.title;
+                lightboxCounter.textContent = `${state.lightboxIndex + 1} / ${album.photos.length}`;
+                lightboxTitle.textContent = photo.title;
+                lightboxDesc.textContent = album.location ? `${album.location} · ${album.date || ''}` : (album.date || '');
+
+                lightboxLikeCount.textContent = photo.likes || 0;
+                if (photo.liked) {
+                    lightboxLikeIcon.classList.add('fill-rose-500', 'text-rose-500');
+                    lightboxLikeIcon.classList.remove('fill-none');
+                } else {
+                    lightboxLikeIcon.classList.remove('fill-rose-500', 'text-rose-500');
+                    lightboxLikeIcon.classList.add('fill-none');
+                }
+
+                lightboxDownloadBtn.href = photo.url;
+                lightboxDownloadBtn.download = `${photo.title || 'photo'}.jpg`;
+
+                const showNav = album.photos.length > 1;
+                prevPhotoBtn.classList.toggle('hidden', !showNav);
+                nextPhotoBtn.classList.toggle('hidden', !showNav);
+            }
+
+            function showPrevPhoto() {
+                const album = state.albums.find(a => a.id === state.activeAlbumId);
+                if (!album || album.photos.length <= 1) return;
+                state.lightboxIndex = (state.lightboxIndex - 1 + album.photos.length) % album.photos.length;
+                updateLightboxContent();
+            }
+
+            function showNextPhoto() {
+                const album = state.albums.find(a => a.id === state.activeAlbumId);
+                if (!album || album.photos.length <= 1) return;
+                state.lightboxIndex = (state.lightboxIndex + 1) % album.photos.length;
+                updateLightboxContent();
+            }
+
+            // 移动端灯箱左右滑动支持
+            let touchStartX = 0;
+            lightboxStage.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+            lightboxStage.addEventListener('touchend', (e) => {
+                const diff = e.changedTouches[0].screenX - touchStartX;
+                if (Math.abs(diff) > 45) {
+                    if (diff > 0) showPrevPhoto();
+                    else showNextPhoto();
+                }
+            }, { passive: true });
+
+            // ==================== 9. 按组上传模态框 ====================
+            function openUploadModal() {
+                albumDateInput.value = new Date().toISOString().split('T')[0];
+                state.uploadSelectedCategory = '';
+                renderUploadCategories();
+                uploadModal.classList.remove('hidden');
+                syncBodyScroll();
+            }
+
+            function closeUploadModal() {
+                uploadModal.classList.add('hidden');
+                state.uploadQueue = [];
+                state.uploadSelectedCategory = '';
+                uploadForm.reset();
+                renderUploadQueue();
+                syncBodyScroll();
+            }
+
+            async function handleSelectedFiles(fileList) {
+                const files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+                if (files.length === 0) {
+                    showToast('请选择有效的图片文件');
+                    return;
+                }
+                for (const file of files) {
+                    const dataUrl = await fileToDataURL(file);
+                    const highlightedCount = state.uploadQueue.filter(i => i.isHighlight).length;
+                    state.uploadQueue.push({
+                        id: Date.now() + Math.random(),
+                        dataUrl,
+                        name: file.name.replace(/\.[^/.]+$/, ''),
+                        isHighlight: highlightedCount < 3
+                    });
+                }
+                renderUploadQueue();
+            }
+
+            function renderUploadQueue() {
+                if (state.uploadQueue.length === 0) {
+                    uploadPreviewWrapper.classList.add('hidden');
+                    uploadPreviewGrid.innerHTML = '';
+                    return;
+                }
+                uploadPreviewWrapper.classList.remove('hidden');
+                const hCount = state.uploadQueue.filter(i => i.isHighlight).length;
+                uploadCountHint.textContent = `已选 ${state.uploadQueue.length} 张（已精选 ${hCount}/3 张）`;
+
+                uploadPreviewGrid.innerHTML = state.uploadQueue.map((item, idx) => `
+                    <div class="relative group aspect-square rounded-xl overflow-hidden bg-stone-200 dark:bg-stone-800 border-2 ${item.isHighlight ? 'border-amber-400' : 'border-transparent'}">
+                        <img src="${item.dataUrl}" alt="${escapeHTML(item.name)}" class="w-full h-full object-cover">
+                        <button type="button" data-toggle-star="${idx}" title="设为首页精选预览" class="absolute top-1.5 left-1.5 w-7 h-7 rounded-full flex items-center justify-center backdrop-blur-md transition-all ${item.isHighlight ? 'bg-amber-400 text-stone-900 shadow' : 'bg-black/50 text-white/80 hover:bg-black/75'}">
+                            ★
+                        </button>
+                        <button type="button" data-remove-queue="${idx}" title="移除" class="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-black/50 hover:bg-rose-600 text-white flex items-center justify-center backdrop-blur-md transition-colors">
+                            ×
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            // ==================== 10. 事件绑定 ====================
+            brandLogoBtn.addEventListener('click', backToHome);
+            backToHomeBtn.addEventListener('click', backToHome);
+            openUploadBtn.addEventListener('click', openUploadModal);
+            emptyUploadBtn.addEventListener('click', openUploadModal);
+            closeUploadBtn.addEventListener('click', closeUploadModal);
+            cancelUploadBtn.addEventListener('click', closeUploadModal);
+            uploadModal.addEventListener('click', (e) => { if (e.target === uploadModal) closeUploadModal(); });
+
+            // 搜索同步
+            function handleSearch(val) {
+                state.searchQuery = val;
+                searchInput.value = val;
+                mobileSearchInput.value = val;
+                clearSearchBtn.classList.toggle('hidden', !val);
+                if (state.currentView === 'detail') backToHome();
+                else renderHome();
+            }
+            searchInput.addEventListener('input', (e) => handleSearch(e.target.value));
+            mobileSearchInput.addEventListener('input', (e) => handleSearch(e.target.value));
+            clearSearchBtn.addEventListener('click', () => handleSearch(''));
+
+            // 首页分类筛选与删除
+            categoryTabs.addEventListener('click', (e) => {
+                const delBtn = e.target.closest('button[data-delete-cat]');
+                if (delBtn) {
+                    e.stopPropagation();
+                    requestDeleteCategory(delBtn.dataset.deleteCat);
+                    return;
+                }
+                const tabBtn = e.target.closest('button[data-category]');
+                if (tabBtn) {
+                    state.currentCategory = tabBtn.dataset.category;
+                    renderCategoryTabs();
+                    renderHome();
+                }
+            });
+
+            // 首页内联新增分类
+            function closeInlineAddCat() {
+                inlineAddCatForm.classList.add('hidden');
+                showInlineAddCatBtn.classList.remove('hidden');
+                inlineAddCatInput.value = '';
+            }
+            showInlineAddCatBtn.addEventListener('click', () => {
+                showInlineAddCatBtn.classList.add('hidden');
+                inlineAddCatForm.classList.remove('hidden');
+                inlineAddCatInput.focus();
+            });
+            cancelInlineAddCatBtn.addEventListener('click', closeInlineAddCat);
+            confirmInlineAddCatBtn.addEventListener('click', () => {
+                if (addCategory(inlineAddCatInput.value)) closeInlineAddCat();
+            });
+            inlineAddCatInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (addCategory(inlineAddCatInput.value)) closeInlineAddCat();
+                } else if (e.key === 'Escape') {
+                    closeInlineAddCat();
+                }
+            });
+
+            // 分类管理弹窗
+            function openCatManageModal() {
+                renderManageCategoryList();
+                categoryManageModal.classList.remove('hidden');
+                syncBodyScroll();
+            }
+            function closeCatManageModal() {
+                categoryManageModal.classList.add('hidden');
+                manageNewCatInput.value = '';
+                syncBodyScroll();
+            }
+            openCatManageBtn.addEventListener('click', openCatManageModal);
+            closeCatManageBtn.addEventListener('click', closeCatManageModal);
+            categoryManageModal.addEventListener('click', (e) => { if (e.target === categoryManageModal) closeCatManageModal(); });
+
+            manageAddCatBtn.addEventListener('click', () => {
+                if (addCategory(manageNewCatInput.value)) {
+                    manageNewCatInput.value = '';
+                    manageNewCatInput.focus();
+                }
+            });
+            manageNewCatInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (addCategory(manageNewCatInput.value)) manageNewCatInput.value = '';
+                }
+            });
+
+            manageCatList.addEventListener('click', async (e) => {
+                const delBtn = e.target.closest('button[data-delete-cat]');
+                if (delBtn) {
+                    requestDeleteCategory(delBtn.dataset.deleteCat);
+                    return;
+                }
+                const startBtn = e.target.closest('button[data-rename-start]');
+                if (startBtn) {
+                    const row = startBtn.closest('[data-manage-row]');
+                    row.querySelector('.manage-cat-label').classList.add('hidden');
+                    const input = row.querySelector('.manage-cat-input');
+                    input.classList.remove('hidden');
+                    input.focus();
+                    input.select();
+                    startBtn.classList.add('hidden');
+                    row.querySelector('button[data-rename-save]').classList.remove('hidden');
+                    return;
+                }
+                const saveBtn = e.target.closest('button[data-rename-save]');
+                if (saveBtn) {
+                    const row = saveBtn.closest('[data-manage-row]');
+                    const input = row.querySelector('.manage-cat-input');
+                    await renameCategory(saveBtn.dataset.renameSave, input.value);
+                    renderManageCategoryList();
+                }
+            });
+            manageCatList.addEventListener('keydown', async (e) => {
+                if (e.key === 'Enter' && e.target.classList.contains('manage-cat-input')) {
+                    e.preventDefault();
+                    const row = e.target.closest('[data-manage-row]');
+                    await renameCategory(row.dataset.manageRow, e.target.value);
+                    renderManageCategoryList();
+                }
+            });
+
+            // 首页点击影集卡片进入详情
+            albumGrid.addEventListener('click', (e) => {
+                const card = e.target.closest('article[data-album-id]');
+                if (card) openAlbumDetail(Number(card.dataset.albumId));
+            });
+
+            // 详情页修改分类
+            toggleEditCatBtn.addEventListener('click', () => {
+                const isHidden = detailCatEditor.classList.toggle('hidden');
+                if (!isHidden) renderDetailCatEditor();
+            });
+            closeDetailCatEditorBtn.addEventListener('click', () => detailCatEditor.classList.add('hidden'));
+            detailCatOptions.addEventListener('click', async (e) => {
+                const btn = e.target.closest('button[data-set-detail-cat]');
+                if (!btn) return;
+                const album = state.albums.find(a => a.id === state.activeAlbumId);
+                if (!album) return;
+                album.category = btn.dataset.setDetailCat;
+                await dbPutAlbum(album);
+                detailCategory.textContent = album.category;
+                renderAllCategoryUI();
+                showToast(`已将影集分类修改为“${album.category}”`);
+            });
+            detailAddCatBtn.addEventListener('click', async () => {
+                const added = addCategory(detailNewCatInput.value);
+                if (!added) return;
+                detailNewCatInput.value = '';
+                const album = state.albums.find(a => a.id === state.activeAlbumId);
+                if (album) {
+                    album.category = added;
+                    await dbPutAlbum(album);
+                    detailCategory.textContent = added;
+                    renderAllCategoryUI();
+                }
+            });
+
+            // 详情页追加照片
+            appendPhotosBtn.addEventListener('click', () => appendFileInput.click());
+            appendFileInput.addEventListener('change', async (e) => {
+                const files = Array.from(e.target.files).filter(f => f.type.startsWith('image/'));
+                if (files.length === 0) return;
+                const album = state.albums.find(a => a.id === state.activeAlbumId);
+                if (!album) return;
+                for (const file of files) {
+                    const dataUrl = await fileToDataURL(file);
+                    album.photos.push({
+                        id: Date.now() + Math.random(),
+                        url: dataUrl,
+                        title: file.name.replace(/\.[^/.]+$/, ''),
+                        likes: 0,
+                        liked: false,
+                        isHighlight: false
+                    });
+                }
+                await dbPutAlbum(album);
+                renderAlbumDetail();
+                showToast(`已向本组追加 ${files.length} 张照片`);
+                appendFileInput.value = '';
+            });
+
+            // 详情页删除整个影集
+            deleteAlbumBtn.addEventListener('click', () => {
+                const album = state.albums.find(a => a.id === state.activeAlbumId);
+                if (!album) return;
+                openConfirmModal(
+                    '确认删除此影集？',
+                    `确定要删除影集《${album.title}》吗？组内共 ${album.photos.length} 张照片将永久移除，无法恢复。`,
+                    async () => {
+                        state.albums = state.albums.filter(a => a.id !== album.id);
+                        await dbDeleteAlbum(album.id);
+                        renderAllCategoryUI();
+                        backToHome();
+                        showToast(`已删除影集《${album.title}》`);
+                    }
+                );
+            });
+
+            // 详情页照片交互（点赞、单张删除、打开灯箱）
+            detailPhotoGrid.addEventListener('click', (e) => {
+                const likeBtn = e.target.closest('.like-detail-btn');
+                if (likeBtn) {
+                    e.stopPropagation();
+                    togglePhotoLike(Number(likeBtn.dataset.likePhotoId));
+                    return;
+                }
+                const delBtn = e.target.closest('.delete-photo-btn');
+                if (delBtn) {
+                    e.stopPropagation();
+                    const photoId = Number(delBtn.dataset.deletePhotoId);
+                    const album = state.albums.find(a => a.id === state.activeAlbumId);
+                    if (!album) return;
+                    if (album.photos.length <= 1) {
+                        showToast('影集至少需保留 1 张照片，如需移除请删除此影集');
+                        return;
+                    }
+                    openConfirmModal(
+                        '删除这张照片？',
+                        '确定要从当前影集中移除这张照片吗？删除后无法恢复。',
+                        async () => {
+                            album.photos = album.photos.filter(p => p.id !== photoId);
+                            await dbPutAlbum(album);
+                            renderAlbumDetail();
+                            showToast('已删除照片');
+                        }
+                    );
+                    return;
+                }
+                const card = e.target.closest('article[data-photo-index]');
+                if (card) openLightbox(Number(card.dataset.photoIndex));
+            });
+
+            // 灯箱按钮事件
+            closeLightboxBtn.addEventListener('click', closeLightbox);
+            prevPhotoBtn.addEventListener('click', showPrevPhoto);
+            nextPhotoBtn.addEventListener('click', showNextPhoto);
+            lightboxLikeBtn.addEventListener('click', () => {
+                const album = state.albums.find(a => a.id === state.activeAlbumId);
+                if (!album || state.lightboxIndex === null) return;
+                const photo = album.photos[state.lightboxIndex];
+                if (photo) togglePhotoLike(photo.id);
+            });
+
+            // 上传弹窗分类选择与拖拽
+            uploadCatList.addEventListener('click', (e) => {
+                const delBtn = e.target.closest('button[data-delete-cat]');
+                if (delBtn) {
+                    e.stopPropagation();
+                    requestDeleteCategory(delBtn.dataset.deleteCat);
+                    return;
+                }
+                const btn = e.target.closest('button[data-upload-cat]');
+                if (btn) {
+                    state.uploadSelectedCategory = btn.dataset.uploadCat;
+                    renderUploadCategories();
+                }
+            });
+            uploadAddCatBtn.addEventListener('click', () => {
+                const added = addCategory(uploadNewCatInput.value);
+                if (added) {
+                    state.uploadSelectedCategory = added;
+                    uploadNewCatInput.value = '';
+                    renderUploadCategories();
+                }
+            });
+            uploadNewCatInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const added = addCategory(uploadNewCatInput.value);
+                    if (added) {
+                        state.uploadSelectedCategory = added;
+                        uploadNewCatInput.value = '';
+                        renderUploadCategories();
+                    }
+                }
+            });
+
+            dropZone.addEventListener('click', () => multiFileInput.click());
+            multiFileInput.addEventListener('change', (e) => {
+                handleSelectedFiles(e.target.files);
+                multiFileInput.value = '';
+            });
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('border-stone-900', 'dark:border-stone-200', 'bg-stone-100', 'dark:bg-stone-800/60');
+            });
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.classList.remove('border-stone-900', 'dark:border-stone-200', 'bg-stone-100', 'dark:bg-stone-800/60');
+            });
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('border-stone-900', 'dark:border-stone-200', 'bg-stone-100', 'dark:bg-stone-800/60');
+                handleSelectedFiles(e.dataTransfer.files);
+            });
+
+            uploadPreviewGrid.addEventListener('click', (e) => {
+                const starBtn = e.target.closest('button[data-toggle-star]');
+                if (starBtn) {
+                    const idx = Number(starBtn.dataset.toggleStar);
+                    const item = state.uploadQueue[idx];
+                    if (!item.isHighlight && state.uploadQueue.filter(i => i.isHighlight).length >= 3) {
+                        showToast('最多只能指定 3 张首页精选预览');
+                        return;
+                    }
+                    item.isHighlight = !item.isHighlight;
+                    renderUploadQueue();
+                    return;
+                }
+                const removeBtn = e.target.closest('button[data-remove-queue]');
+                if (removeBtn) {
+                    state.uploadQueue.splice(Number(removeBtn.dataset.removeQueue), 1);
+                    renderUploadQueue();
+                }
+            });
+
+            // 提交发布新影集
+            uploadForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const title = albumTitleInput.value.trim();
+                if (!title) {
+                    showToast('请填写影集标题');
+                    return;
+                }
+                if (state.uploadQueue.length === 0) {
+                    showToast('请至少选择 1 张照片');
+                    return;
+                }
+
+                const newAlbum = {
+                    id: Date.now(),
+                    createdAt: Date.now(),
+                    title,
+                    category: state.uploadSelectedCategory || UNCATEGORIZED,
+                    location: albumLocationInput.value.trim(),
+                    date: albumDateInput.value || new Date().toISOString().split('T')[0],
+                    description: albumDescInput.value.trim(),
+                    photos: state.uploadQueue.map((item, i) => ({
+                        id: Date.now() + i + Math.random(),
+                        url: item.dataUrl,
+                        title: item.name || `${title} #${i + 1}`,
+                        likes: 0,
+                        liked: false,
+                        isHighlight: item.isHighlight
+                    }))
+                };
+
+                state.albums.unshift(newAlbum);
+                await dbPutAlbum(newAlbum);
+                closeUploadModal();
+
+                state.currentCategory = '全部';
+                handleSearch('');
+                renderAllCategoryUI();
+                backToHome();
+                showToast(`影集《${title}》已发布（共 ${newAlbum.photos.length} 张）`);
+            });
+
+            // 确认弹窗按钮
+            cancelConfirmBtn.addEventListener('click', closeConfirmModal);
+            confirmModal.addEventListener('click', (e) => { if (e.target === confirmModal) closeConfirmModal(); });
+            okConfirmBtn.addEventListener('click', async () => {
+                const action = state.pendingConfirm;
+                closeConfirmModal();
+                if (typeof action === 'function') await action();
+            });
+
+            // 全局键盘快捷键
+            document.addEventListener('keydown', (e) => {
+                if (state.lightboxIndex !== null) {
+                    if (e.key === 'Escape') closeLightbox();
+                    if (e.key === 'ArrowLeft') showPrevPhoto();
+                    if (e.key === 'ArrowRight') showNextPhoto();
+                } else if (!confirmModal.classList.contains('hidden')) {
+                    if (e.key === 'Escape') closeConfirmModal();
+                } else if (!categoryManageModal.classList.contains('hidden')) {
+                    if (e.key === 'Escape') closeCatManageModal();
+                } else if (!uploadModal.classList.contains('hidden')) {
+                    if (e.key === 'Escape') closeUploadModal();
+                }
+            });
+
+            // ==================== 11. 初始化应用 ====================
+            async function initApp() {
+                initTheme();
+                state.albums = await dbGetAllAlbums();
+                renderAllCategoryUI();
+                renderHome();
+            }
+
+            window.addEventListener('DOMContentLoaded', initApp);
+        })();
+    </script>
+</body>
+</html>
